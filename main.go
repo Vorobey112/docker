@@ -97,12 +97,28 @@ func (s ParcelService) Delete(number int) error {
 }
 
 func main() {
-	db, err := sql.Open("sqlite", "tracker.db")
+	// Подключение к базе
+	db, err := sql.Open("sqlite", "data/tracker.db") // путь в volume
 	if err != nil {
-		fmt.Println(err)
+		fmt.Println("Ошибка открытия базы:", err)
 		return
 	}
 	defer db.Close()
+
+	// Создание таблицы, если её ещё нет
+	_, err = db.Exec(`
+    CREATE TABLE IF NOT EXISTS parcel (
+        number INTEGER PRIMARY KEY AUTOINCREMENT,
+        client INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        address TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )
+    `)
+	if err != nil {
+		fmt.Println("Ошибка создания таблицы:", err)
+		return
+	}
 
 	store := NewParcelStore(db)
 	service := NewParcelService(store)
